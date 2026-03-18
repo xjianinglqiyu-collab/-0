@@ -1,0 +1,2144 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>和一小助手</title>
+  <style>
+    /* General Styles */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background-color: #f5f5f5;
+      min-height: 100vh;
+    }
+    .container {
+      background-color: white;
+      width: 100%;
+      max-width: 600px;
+      margin: 0 auto;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    
+    /* Header */
+    .header {
+      background-color: #1890ff;
+      color: white;
+      padding: 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .header h1 {
+      font-size: 1.25rem;
+      font-weight: 500;
+    }
+    .header .close-btn {
+      background: none;
+      border: none;
+      color: white;
+      font-size: 1.25rem;
+      cursor: pointer;
+    }
+    
+    /* Tabs */
+    .tabs {
+      display: flex;
+      border-bottom: 1px solid #e8e8e8;
+    }
+    .tabs button {
+      flex: 1;
+      padding: 0.75rem 1rem;
+      background: none;
+      border: none;
+      cursor: pointer;
+      text-align: center;
+      color: #666;
+      font-size: 0.875rem;
+    }
+    .tabs button.active {
+      color: #1890ff;
+      border-bottom: 2px solid #1890ff;
+    }
+    
+    /* Order Input */
+    .order-input {
+      padding: 1rem;
+      border-bottom: 1px solid #e8e8e8;
+    }
+    .search-container {
+      display: flex;
+      align-items: center;
+      border: 1px solid #1890ff;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .search-container select {
+      padding: 0.5rem 1rem;
+      border: none;
+      border-right: 1px solid #e8e8e8;
+      background-color: white;
+      font-size: 0.875rem;
+      min-width: 100px;
+      cursor: pointer;
+    }
+    .search-container input {
+      flex: 1;
+      padding: 0.5rem 1rem;
+      border: none;
+      font-size: 0.875rem;
+      outline: none;
+    }
+    .search-btn {
+      padding: 0.5rem 1rem;
+      background-color: #1890ff;
+      color: white;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .search-icon {
+      font-size: 1rem;
+    }
+    
+    /* Action Buttons */
+    .action-buttons {
+      padding: 1rem;
+      border-bottom: 1px solid #e8e8e8;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .action-buttons button {
+      padding: 0.5rem 1rem;
+      border: 1px solid #d9d9d9;
+      border-radius: 4px;
+      background-color: white;
+      color: #333;
+      font-size: 0.875rem;
+      cursor: pointer;
+    }
+    .action-buttons button.active {
+      background-color: #1890ff;
+      color: white;
+      border-color: #1890ff;
+    }
+    .action-buttons .add-btn {
+      padding: 0.5rem 0.75rem;
+      font-size: 1rem;
+      font-weight: bold;
+      color: #1890ff;
+      border-color: #1890ff;
+      margin-left: auto;
+    }
+    .action-buttons .add-btn:hover {
+      background-color: #1890ff;
+      color: white;
+    }
+
+    /* Order Navigation */
+    .order-nav {
+      display: flex;
+      gap: 8px;
+      padding: 8px 1rem;
+      background-color: #f5f5f5;
+      border-bottom: 1px solid #e8e8e8;
+      overflow-x: auto;
+      flex-wrap: nowrap;
+    }
+    .order-nav-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      background-color: #fff;
+      border: 1px solid #d9d9d9;
+      border-radius: 4px;
+      font-size: 13px;
+      color: #1890ff;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.3s;
+    }
+    .order-nav-item:hover {
+      border-color: #1890ff;
+    }
+    .order-nav-item.active {
+      background-color: #1890ff;
+      color: #fff;
+      border-color: #1890ff;
+    }
+    .order-nav-item .close-icon {
+      font-size: 14px;
+      color: #999;
+      cursor: pointer;
+      width: 16px;
+      height: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      transition: all 0.3s;
+    }
+    .order-nav-item .close-icon:hover {
+      background-color: rgba(0,0,0,0.1);
+      color: #666;
+    }
+    .order-nav-item.active .close-icon {
+      color: #fff;
+    }
+    .order-nav-item.active .close-icon:hover {
+      background-color: rgba(255,255,255,0.2);
+    }
+
+    /* Detail Content */
+    .detail-content {
+      padding: 1rem;
+      border-bottom: 1px solid #e8e8e8;
+    }
+    .content-section {
+      display: none;
+    }
+    .content-section.active {
+      display: block;
+    }
+    
+    /* 卡券详情 */
+    .content-section table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+    .content-section th,
+    .content-section td {
+      text-align: left;
+      padding: 0.5rem 0;
+      border-bottom: 1px solid #f0f0f0;
+    }
+    .content-section th {
+      width: 30%;
+      color: #666;
+      font-weight: 500;
+    }
+    .content-section td {
+      width: 70%;
+      color: #333;
+    }
+    
+    /* Action Buttons at Bottom */
+    .detail-actions {
+      margin-top: 1rem;
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.75rem;
+    }
+    .detail-actions button {
+      padding: 0.5rem 1rem;
+      border: 1px solid #d9d9d9;
+      border-radius: 4px;
+      background-color: white;
+      color: #333;
+      font-size: 0.875rem;
+      cursor: pointer;
+    }
+    .detail-actions button.primary {
+      background-color: #1890ff;
+      color: white;
+      border-color: #1890ff;
+    }
+    
+    /* 用户账号详情 */
+    .account-info {
+      background-color: #f9f9f9;
+      border-radius: 4px;
+      padding: 1rem;
+    }
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid #e8e8e8;
+    }
+    .section-header h3 {
+      font-size: 1rem;
+      font-weight: 500;
+      color: #333;
+    }
+    .refresh-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 0.25rem;
+      color: #1890ff;
+    }
+    .refresh-icon {
+      font-size: 1rem;
+      color: #999;
+    }
+    .info-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid #e8e8e8;
+    }
+    .info-item:last-child {
+      border-bottom: none;
+    }
+    .info-item label {
+      font-size: 0.875rem;
+      color: #666;
+    }
+    .status-buttons {
+      display: flex;
+      gap: 0.5rem;
+    }
+    .status-btn {
+      padding: 0.25rem 0.75rem;
+      border: 1px solid #d9d9d9;
+      border-radius: 12px;
+      background-color: white;
+      color: #666;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+    .status-btn.active {
+      background-color: #e6f7ff;
+      color: #1890ff;
+      border-color: #1890ff;
+    }
+    .phone-info {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .phone-info span {
+      font-size: 0.875rem;
+      color: #333;
+    }
+    .change-btn {
+      padding: 0.25rem 0.5rem;
+      background: none;
+      border: none;
+      color: #1890ff;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+    .twin-info {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .twin-info span {
+      font-size: 0.875rem;
+      color: #333;
+    }
+    .edit-btn {
+      padding: 0.25rem 0.5rem;
+      background: none;
+      border: none;
+      color: #1890ff;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+    
+    /* 课程详情 */
+    .course-info {
+      background-color: #f9f9f9;
+      border-radius: 4px;
+      padding: 1rem;
+    }
+    .course-details {
+      margin: 1rem 0;
+    }
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.5rem 0;
+      border-bottom: 1px solid #e8e8e8;
+    }
+    .detail-row:last-child {
+      border-bottom: none;
+    }
+    .detail-label {
+      font-size: 0.875rem;
+      color: #666;
+    }
+    .detail-value {
+      font-size: 0.875rem;
+      color: #333;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .qiye-btn {
+      padding: 2px 8px;
+      border: 1px solid #1890ff;
+      border-radius: 4px;
+      background-color: #fff;
+      color: #1890ff;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .qiye-btn:hover {
+      background-color: #1890ff;
+      color: #fff;
+    }
+    .course-actions {
+      margin-top: 1.5rem;
+      display: flex;
+      justify-content: flex-end;
+      gap: 1rem;
+    }
+    .action-btn {
+      padding: 0.5rem 1.5rem;
+      border: 1px solid #d9d9d9;
+      border-radius: 4px;
+      background-color: white;
+      color: #333;
+      font-size: 0.875rem;
+      cursor: pointer;
+    }
+    .action-btn.primary {
+      background-color: #1890ff;
+      color: white;
+      border-color: #1890ff;
+    }
+    
+    /* 物流详情 */
+    .logistics-info {
+      background-color: #f9f9f9;
+      border-radius: 4px;
+      padding: 1rem;
+    }
+    .logistics-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+    .select-all {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .select-all input[type="checkbox"] {
+      width: 1rem;
+      height: 1rem;
+    }
+    .select-all label {
+      font-size: 0.875rem;
+      color: #333;
+    }
+    .batch-operation select {
+      padding: 0.25rem 0.5rem;
+      border: 1px solid #d9d9d9;
+      border-radius: 4px;
+      font-size: 0.875rem;
+    }
+    .logistics-item {
+      background-color: white;
+      border: 1px solid #e8e8e8;
+      border-radius: 4px;
+      margin-bottom: 1rem;
+      overflow: hidden;
+    }
+    .logistics-header-info {
+      padding: 1rem;
+      border-bottom: 1px solid #e8e8e8;
+      background-color: #f5f5f5;
+    }
+    .logistics-basic {
+      margin-bottom: 0.75rem;
+    }
+    .logistics-company,
+    .otms-number,
+    .logistics-status,
+    .receipt-info {
+      margin-bottom: 0.5rem;
+      font-size: 0.875rem;
+    }
+    .status-text {
+      color: #52c41a;
+      font-weight: 500;
+    }
+    .eye-icon {
+      color: #1890ff;
+      cursor: pointer;
+    }
+    .logistics-status-row {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .logistics-tabs {
+      display: flex;
+      gap: 1rem;
+    }
+    .tab-btn {
+      padding: 0.25rem 0.75rem;
+      background: none;
+      border: none;
+      color: #1890ff;
+      font-size: 0.875rem;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      color: #1890ff;
+      border-bottom: none;
+    }
+    .logistics-content {
+      padding: 1rem;
+      border-bottom: 1px solid #e8e8e8;
+    }
+    .product-item {
+      margin-bottom: 1rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid #f0f0f0;
+    }
+    .product-item:last-child {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+    .product-name {
+      font-weight: 500;
+      margin-bottom: 0.25rem;
+      font-size: 0.875rem;
+    }
+    .product-count {
+      color: #666;
+      margin-bottom: 0.25rem;
+      font-size: 0.75rem;
+    }
+    .product-detail {
+      color: #999;
+      font-size: 0.75rem;
+    }
+    .logistics-actions {
+      padding: 1rem;
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.75rem;
+    }
+    .logistics-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 1px solid #e8e8e8;
+    }
+    .total-info {
+      font-size: 0.875rem;
+      color: #666;
+    }
+    .pagination {
+      display: flex;
+      align-items: center;
+    }
+    .page-number {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.5rem;
+      height: 1.5rem;
+      border-radius: 50%;
+      font-size: 0.75rem;
+      margin: 0 0.25rem;
+    }
+    .page-number.active {
+      background-color: #1890ff;
+      color: white;
+    }
+    
+    /* 退款详情 */
+    .refund-info {
+      background-color: #f9f9f9;
+      border-radius: 4px;
+      padding: 1rem;
+    }
+    .refund-details {
+      margin: 1rem 0;
+    }
+    .refund-actions {
+      margin-top: 1.5rem;
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+    }
+    
+    /* 服务单详情 */
+    .service-info {
+      background-color: #f9f9f9;
+      border-radius: 4px;
+      padding: 1rem;
+    }
+    .service-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid #e8e8e8;
+    }
+    .service-tabs {
+      display: flex;
+      gap: 1.5rem;
+    }
+    .service-tab-btn {
+      padding: 0.25rem 0;
+      background: none;
+      border: none;
+      color: #1890ff;
+      font-size: 0.875rem;
+      cursor: pointer;
+    }
+    .service-tab-btn.active {
+      font-weight: 500;
+    }
+    .service-content {
+      margin-top: 1rem;
+      max-height: 350px;
+      overflow-y: auto;
+    }
+    .service-item {
+      background-color: white;
+      border: 1px solid #e8e8e8;
+      border-radius: 4px;
+      padding: 1rem;
+      margin-bottom: 1rem;
+    }
+    .service-main-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.75rem;
+    }
+    .service-id {
+      font-weight: 500;
+      font-size: 0.875rem;
+    }
+    .service-date {
+      font-size: 0.875rem;
+      color: #666;
+    }
+    .service-actions {
+      display: flex;
+      gap: 1rem;
+    }
+    .service-link {
+      color: #1890ff;
+      font-size: 0.875rem;
+      text-decoration: none;
+    }
+    .service-status-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.75rem;
+    }
+    .service-status {
+      padding: 0.25rem 0.75rem;
+      background-color: #e6f7ff;
+      color: #1890ff;
+      border-radius: 12px;
+      font-size: 0.75rem;
+    }
+    .service-time {
+      font-size: 0.875rem;
+      color: #666;
+    }
+    .service-description {
+      font-size: 0.875rem;
+      color: #666;
+      line-height: 1.4;
+    }
+    
+    .service-id {
+      color: #1890ff;
+      cursor: pointer;
+    }
+
+    /* 服务单详情弹窗 */
+    .service-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.5);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+    }
+    .service-modal.active {
+      display: flex;
+    }
+    .service-modal-content {
+      background-color: white;
+      width: 90%;
+      max-width: 600px;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .service-modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 20px;
+      background-color: #f5f5f5;
+      border-bottom: 1px solid #e8e8e8;
+    }
+    .service-modal-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .service-modal-id {
+      font-size: 16px;
+      font-weight: 500;
+      color: #333;
+    }
+    .service-modal-status {
+      font-size: 12px;
+      color: #1890ff;
+      background-color: #e6f7ff;
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+    .service-modal-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .urge-btn {
+      padding: 4px 12px;
+      background-color: #1890ff;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .service-modal-close {
+      background: none;
+      border: none;
+      font-size: 24px;
+      color: #999;
+      cursor: pointer;
+      padding: 0;
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .service-modal-subtitle {
+      padding: 8px 20px;
+      font-size: 13px;
+      color: #666;
+      background-color: #fafafa;
+      border-bottom: 1px solid #e8e8e8;
+    }
+    .service-modal-body {
+      padding: 16px 20px;
+      max-height: 60vh;
+      overflow-y: auto;
+    }
+    .service-info-section {
+      margin-bottom: 16px;
+    }
+    .info-row {
+      display: flex;
+      margin-bottom: 8px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .info-label {
+      color: #666;
+      flex-shrink: 0;
+      width: 80px;
+    }
+    .info-value {
+      color: #333;
+      flex: 1;
+    }
+    .info-value.highlight {
+      color: #333;
+    }
+    .service-dropdown {
+      border: 1px solid #e8e8e8;
+      border-radius: 4px;
+      margin-bottom: 8px;
+    }
+    .dropdown-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      font-size: 13px;
+      color: #333;
+      cursor: pointer;
+      background-color: #fafafa;
+    }
+    .dropdown-arrow {
+      color: #999;
+      font-size: 12px;
+      transition: transform 0.3s;
+    }
+    .dropdown-arrow.expanded {
+      transform: rotate(180deg);
+    }
+    .dropdown-content {
+      display: none;
+      padding: 12px;
+      background-color: #fff;
+      border-top: 1px solid #e8e8e8;
+    }
+    .dropdown-content.active {
+      display: block;
+    }
+    .reply-tabs {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 12px;
+    }
+    .reply-tab {
+      padding: 4px 12px;
+      border: none;
+      background: none;
+      font-size: 13px;
+      color: #666;
+      cursor: pointer;
+      position: relative;
+    }
+    .reply-tab.active {
+      color: #1890ff;
+    }
+    .reply-tab.active::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background-color: #1890ff;
+    }
+    .reply-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .template-select {
+      padding: 8px 12px;
+      border: 1px solid #e8e8e8;
+      border-radius: 4px;
+      font-size: 13px;
+      color: #666;
+      background-color: #fff;
+    }
+    .reply-textarea {
+      padding: 12px;
+      border: 1px solid #e8e8e8;
+      border-radius: 4px;
+      font-size: 13px;
+      min-height: 100px;
+      resize: vertical;
+      font-family: inherit;
+    }
+    .reply-textarea::placeholder {
+      color: #999;
+    }
+    .reply-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .upload-attachment-btn {
+      padding: 6px 12px;
+      border: 1px solid #e8e8e8;
+      border-radius: 4px;
+      background-color: #fff;
+      font-size: 13px;
+      color: #666;
+      cursor: pointer;
+    }
+    .reply-submit-btns {
+      display: flex;
+      gap: 8px;
+    }
+    .clear-btn {
+      padding: 6px 16px;
+      border: 1px solid #e8e8e8;
+      border-radius: 4px;
+      background-color: #fff;
+      font-size: 13px;
+      color: #666;
+      cursor: pointer;
+    }
+    .submit-reply-btn {
+      padding: 6px 16px;
+      border: none;
+      border-radius: 4px;
+      background-color: #1890ff;
+      font-size: 13px;
+      color: #fff;
+      cursor: pointer;
+    }
+    /* 企微详情弹窗样式 */
+    .qiye-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.5);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+    }
+    .qiye-modal.active {
+      display: flex;
+    }
+    .qiye-modal-content {
+      background-color: white;
+      width: 90%;
+      max-width: 450px;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .qiye-modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 20px;
+      border-bottom: 1px solid #e8e8e8;
+    }
+    .qiye-modal-title {
+      font-size: 16px;
+      font-weight: 500;
+      color: #333;
+    }
+    .qiye-modal-close {
+      background: none;
+      border: none;
+      font-size: 24px;
+      color: #999;
+      cursor: pointer;
+      padding: 0;
+      width: 30px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .qiye-modal-close:hover {
+      color: #666;
+    }
+    .qiye-modal-body {
+      padding: 20px;
+    }
+    .qiye-info-row {
+      display: flex;
+      align-items: center;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .qiye-info-row:last-child {
+      margin-bottom: 0;
+    }
+    .qiye-label {
+      font-size: 14px;
+      color: #666;
+      flex-shrink: 0;
+    }
+    .qiye-value {
+      font-size: 14px;
+      color: #333;
+      margin-left: 8px;
+    }
+    .copy-btn {
+      padding: 4px 12px;
+      border: none;
+      background: none;
+      color: #1890ff;
+      font-size: 13px;
+      cursor: pointer;
+      margin-left: 8px;
+    }
+    .copy-btn:hover {
+      color: #40a9ff;
+    }
+    .qrcode-row {
+      align-items: flex-start;
+    }
+    .qrcode-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-left: 20px;
+    }
+    .qrcode-placeholder {
+      width: 120px;
+      height: 120px;
+      background-color: #f5f5f5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 8px;
+    }
+    .qrcode-img {
+      width: 100%;
+      height: 100%;
+    }
+    .copy-qrcode-btn {
+      margin-left: 0;
+    }
+
+    /* 线索详情样式 */
+    .clue-container {
+      padding: 1rem;
+    }
+    .clue-form-section {
+      margin-bottom: 24px;
+    }
+    .clue-section-title {
+      font-size: 16px;
+      font-weight: 500;
+      color: #333;
+      margin-bottom: 16px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #e8e8e8;
+    }
+    .clue-form {
+      background-color: #f9f9f9;
+      border-radius: 8px;
+      padding: 20px;
+    }
+    .clue-form-row {
+      display: flex;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .clue-form-row:last-child {
+      margin-bottom: 0;
+    }
+    .clue-form-label {
+      width: 100px;
+      font-size: 14px;
+      color: #666;
+      flex-shrink: 0;
+    }
+    .clue-form-value {
+      font-size: 14px;
+      color: #333;
+      flex: 1;
+    }
+    .required-star {
+      color: #ff4d4f;
+      margin-right: 4px;
+    }
+    .clue-form-input,
+    .clue-form-select {
+      flex: 1;
+      padding: 10px 12px;
+      border: 1px solid #d9d9d9;
+      border-radius: 20px;
+      font-size: 14px;
+      color: #333;
+      background-color: #fff;
+      outline: none;
+    }
+    .clue-form-input:focus,
+    .clue-form-select:focus {
+      border-color: #1890ff;
+    }
+    .clue-form-input::placeholder {
+      color: #999;
+    }
+    .clue-form-select {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23999' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      padding-right: 32px;
+    }
+    .clue-form-actions {
+      margin-top: 20px;
+      display: flex;
+      justify-content: center;
+    }
+    .clue-submit-btn {
+      padding: 10px 40px;
+      border: none;
+      border-radius: 20px;
+      background-color: #1890ff;
+      color: #fff;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .clue-submit-btn:hover {
+      background-color: #40a9ff;
+    }
+    .clue-history-section {
+      margin-top: 24px;
+    }
+    .clue-history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .clue-history-item {
+      background-color: #f9f9f9;
+      border-radius: 8px;
+      padding: 16px;
+    }
+    .clue-history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .clue-history-time {
+      font-size: 13px;
+      color: #999;
+    }
+    .clue-history-status {
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+    }
+    .clue-history-status.success {
+      background-color: #f6ffed;
+      color: #52c41a;
+    }
+    .clue-history-detail {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .clue-history-row {
+      display: flex;
+      align-items: center;
+    }
+    .clue-history-label {
+      font-size: 13px;
+      color: #666;
+      width: 80px;
+      flex-shrink: 0;
+    }
+    .clue-history-value {
+      font-size: 13px;
+      color: #333;
+    }
+
+    /* 轨迹时间轴样式 */
+    .track-content {
+      padding: 0 12px 12px !important;
+    }
+    .track-timeline {
+      position: relative;
+      padding-left: 20px;
+    }
+    .track-timeline::before {
+      content: '';
+      position: absolute;
+      left: 5px;
+      top: 8px;
+      bottom: 8px;
+      width: 2px;
+      background-color: #e8e8e8;
+    }
+    .track-item {
+      position: relative;
+      padding-bottom: 16px;
+    }
+    .track-item:last-child {
+      padding-bottom: 0;
+    }
+    .track-dot {
+      position: absolute;
+      left: -17px;
+      top: 4px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background-color: #1890ff;
+      border: 2px solid #fff;
+      box-shadow: 0 0 0 1px #1890ff;
+    }
+    .track-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 4px;
+      flex-wrap: wrap;
+    }
+    .track-user {
+      font-size: 13px;
+      color: #1890ff;
+      font-weight: 500;
+    }
+    .track-time {
+      font-size: 12px;
+      color: #999;
+    }
+    .track-tag {
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      background-color: #f0f0f0;
+      color: #666;
+    }
+    .track-tag.complete {
+      background-color: #e6f7ff;
+      color: #1890ff;
+    }
+    .track-tag.manual {
+      background-color: #fff2f0;
+      color: #ff4d4f;
+    }
+    .track-tag.auto {
+      background-color: #e6f7ff;
+      color: #1890ff;
+    }
+    .track-tag.transfer {
+      background-color: #f6ffed;
+      color: #52c41a;
+    }
+    .track-tag.create {
+      background-color: #e6f7ff;
+      color: #1890ff;
+    }
+    .track-desc {
+      font-size: 13px;
+      color: #333;
+      line-height: 1.6;
+    }
+  </style>
+  <script>
+    // 回复下拉框展开/收起功能
+    function toggleReplyDropdown() {
+      const replyContent = document.getElementById('replyContent');
+      const replyArrow = document.getElementById('replyArrow');
+      replyContent.classList.toggle('active');
+      replyArrow.classList.toggle('expanded');
+    }
+
+    // 轨迹下拉框展开/收起功能
+    function toggleTrackDropdown(header) {
+      const content = header.nextElementSibling;
+      const arrow = header.querySelector('.dropdown-arrow');
+      content.classList.toggle('active');
+      arrow.classList.toggle('expanded');
+    }
+
+    // 企微详情弹窗功能
+    function openQiyeModal() {
+      const qiyeModal = document.getElementById('qiyeModal');
+      if (qiyeModal) {
+        qiyeModal.classList.add('active');
+      }
+    }
+
+    function closeQiyeModal() {
+      const qiyeModal = document.getElementById('qiyeModal');
+      if (qiyeModal) {
+        qiyeModal.classList.remove('active');
+      }
+    }
+
+    // 复制企微号
+    function copyQiyeId() {
+      const qiyeId = '12345678';
+      navigator.clipboard.writeText(qiyeId).then(function() {
+        alert('企微号已复制：' + qiyeId);
+      }).catch(function(err) {
+        console.error('复制失败:', err);
+      });
+    }
+
+    // 复制二维码
+    function copyQrcode() {
+      alert('二维码已复制');
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      // 获取操作按钮
+      const actionButtons = document.querySelectorAll('.action-buttons button');
+      // 获取内容区域
+      const contentSections = document.querySelectorAll('.content-section');
+      
+      // 为每个操作按钮添加点击事件
+      actionButtons.forEach((button, index) => {
+        button.addEventListener('click', function() {
+          // 移除所有按钮的active类
+          actionButtons.forEach(btn => btn.classList.remove('active'));
+          // 添加当前按钮的active类
+          this.classList.add('active');
+          
+          // 隐藏所有内容区域
+          contentSections.forEach(section => section.classList.remove('active'));
+          
+          // 显示对应的内容区域
+          if (this.textContent.trim() === '卡券') {
+            document.getElementById('coupon-section').classList.add('active');
+          } else if (this.textContent.trim() === '账号') {
+            document.getElementById('account-section').classList.add('active');
+          } else if (this.textContent.trim() === '课程') {
+            document.getElementById('course-section').classList.add('active');
+          } else if (this.textContent.trim() === '物流') {
+            document.getElementById('logistics-section').classList.add('active');
+          } else if (this.textContent.trim() === '退款') {
+            document.getElementById('refund-section').classList.add('active');
+          } else if (this.textContent.trim() === '服务单') {
+            document.getElementById('service-section').classList.add('active');
+          } else if (this.textContent.trim() === '线索') {
+            document.getElementById('clue-section').classList.add('active');
+          }
+        });
+      });
+      
+      // 服务单详情弹窗功能
+      const serviceIdElements = document.querySelectorAll('.service-id');
+      const serviceDetailModal = document.getElementById('serviceDetailModal');
+      const serviceModalClose = document.querySelector('.service-modal-close');
+      
+      // 点击服务单号打开弹窗
+      serviceIdElements.forEach(element => {
+        element.addEventListener('click', function() {
+          serviceDetailModal.classList.add('active');
+        });
+      });
+      
+      // 点击关闭按钮关闭弹窗
+      if (serviceModalClose) {
+        serviceModalClose.addEventListener('click', function() {
+          serviceDetailModal.classList.remove('active');
+        });
+      }
+      
+      // 点击弹窗外部关闭弹窗
+      serviceDetailModal.addEventListener('click', function(event) {
+        if (event.target === serviceDetailModal) {
+          serviceDetailModal.classList.remove('active');
+        }
+      });
+
+      // 企微详情弹窗点击外部关闭
+      const qiyeModal = document.getElementById('qiyeModal');
+      if (qiyeModal) {
+        qiyeModal.addEventListener('click', function(event) {
+          if (event.target === qiyeModal) {
+            qiyeModal.classList.remove('active');
+          }
+        });
+      }
+
+      // 订单类型下拉框切换时更新输入框placeholder
+      const orderTypeSelect = document.getElementById('orderType');
+      const orderIdInput = document.getElementById('orderId');
+      if (orderTypeSelect && orderIdInput) {
+        orderTypeSelect.addEventListener('change', function() {
+          if (this.value === 'main') {
+            orderIdInput.placeholder = '请输入主订单号';
+          } else {
+            orderIdInput.placeholder = '请输入子订单号';
+          }
+        });
+      }
+
+      // 搜索功能
+      const searchBtn = document.querySelector('.search-btn');
+      const orderNav = document.getElementById('orderNav');
+      let searchedOrders = [];
+
+      if (searchBtn && orderIdInput && orderNav) {
+        searchBtn.addEventListener('click', function() {
+          const orderId = orderIdInput.value.trim();
+          if (!orderId) {
+            alert('请输入订单号');
+            return;
+          }
+
+          // 检查是否已存在该订单
+          if (searchedOrders.includes(orderId)) {
+            // 切换到该订单
+            switchToOrder(orderId);
+            return;
+          }
+
+          // 添加新订单到导航
+          searchedOrders.push(orderId);
+          createOrderNavItem(orderId);
+          switchToOrder(orderId);
+
+          // 清空输入框
+          orderIdInput.value = '';
+        });
+
+        // 回车键搜索
+        orderIdInput.addEventListener('keypress', function(e) {
+          if (e.key === 'Enter') {
+            searchBtn.click();
+          }
+        });
+      }
+
+      // 创建订单导航标签
+      function createOrderNavItem(orderId) {
+        const navItem = document.createElement('div');
+        navItem.className = 'order-nav-item';
+        navItem.dataset.orderId = orderId;
+        navItem.innerHTML = `
+          <span class="order-id">${orderId}</span>
+          <span class="close-icon">×</span>
+        `;
+
+        // 点击切换订单
+        navItem.addEventListener('click', function(e) {
+          if (e.target.classList.contains('close-icon')) {
+            e.stopPropagation();
+            removeOrder(orderId);
+          } else {
+            switchToOrder(orderId);
+          }
+        });
+
+        orderNav.appendChild(navItem);
+      }
+
+      // 切换到指定订单
+      function switchToOrder(orderId) {
+        // 更新导航标签状态
+        const navItems = orderNav.querySelectorAll('.order-nav-item');
+        navItems.forEach(item => {
+          if (item.dataset.orderId === orderId) {
+            item.classList.add('active');
+          } else {
+            item.classList.remove('active');
+          }
+        });
+
+        // 这里可以加载对应订单的数据
+        console.log('切换到订单:', orderId);
+      }
+
+      // 移除订单
+      function removeOrder(orderId) {
+        const index = searchedOrders.indexOf(orderId);
+        if (index > -1) {
+          searchedOrders.splice(index, 1);
+        }
+
+        const navItem = orderNav.querySelector(`[data-order-id="${orderId}"]`);
+        if (navItem) {
+          navItem.remove();
+        }
+
+        // 如果删除的是当前激活的订单，切换到其他订单
+        if (navItem && navItem.classList.contains('active') && searchedOrders.length > 0) {
+          switchToOrder(searchedOrders[searchedOrders.length - 1]);
+        }
+      }
+    });
+  </script>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <div class="header">
+      <h1>和一小助手</h1>
+      <button class="close-btn">×</button>
+    </div>
+    
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="active">订单</button>
+      <button>服务单</button>
+      <button>销退</button>
+      <button>知识查询</button>
+    </div>
+    
+    <!-- Order Input -->
+    <div class="order-input">
+      <div class="search-container">
+        <select id="orderType">
+          <option value="main">主订单号</option>
+          <option value="sub" selected>子订单号</option>
+        </select>
+        <input type="text" id="orderId" placeholder="请输入子订单号">
+        <button class="search-btn">
+          <i class="search-icon">🔍</i>
+        </button>
+      </div>
+    </div>
+    
+    <!-- Order Navigation -->
+    <div class="order-nav" id="orderNav">
+      <!-- 动态生成订单导航标签 -->
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="action-buttons">
+      <button class="active">卡券</button>
+      <button>账号</button>
+      <button>课程</button>
+      <button>退款</button>
+      <button>物流</button>
+      <button>服务单</button>
+      <button>线索</button>
+    </div>
+
+    <!-- Order Detail -->
+    <div class="detail-content">
+      <!-- 卡券详情 -->
+      <div class="content-section active" id="coupon-section">
+        <table>
+          <tr>
+            <th>主订单号：</th>
+            <td>12345678901234567890A</td>
+          </tr>
+          <tr>
+            <th>子订单号：</th>
+            <td>12345678901234567890</td>
+          </tr>
+          <tr>
+            <th>商品名：</th>
+            <td>学而思子悦老师【高阶数学30天学习计划】-2025新版学而思正版</td>
+          </tr>
+          <tr>
+            <th>平台：</th>
+            <td>抖音</td>
+          </tr>
+          <tr>
+            <th>店铺：</th>
+            <td>学而思网校慧源图书音像专卖店</td>
+          </tr>
+          <tr>
+            <th>三方订单状态：</th>
+            <td>已完成</td>
+          </tr>
+          <tr>
+            <th>用户手机号：</th>
+            <td>183****8100</td>
+          </tr>
+          <tr>
+            <th>卡券核销状态：</th>
+            <td>未核销</td>
+          </tr>
+          <tr>
+            <th>核销人：</th>
+            <td>xxx</td>
+          </tr>
+          <tr>
+            <th>植课状态：</th>
+            <td>未植课</td>
+          </tr>
+          <tr>
+            <th>地址完善状态：</th>
+            <td>未完善</td>
+          </tr>
+        </table>
+        
+        <!-- Action Buttons -->
+        <div class="detail-actions">
+          <button>撤销核销</button>
+          <button class="primary">核销</button>
+          <button>完善地址</button>
+        </div>
+      </div>
+      
+      <!-- 用户账号详情 -->
+      <div class="content-section" id="account-section">
+        <div class="account-info">
+          <div class="section-header">
+            <h3>基本信息</h3>
+            <button class="refresh-btn">
+              <i class="refresh-icon">🔄</i>
+            </button>
+          </div>
+          
+          <div class="info-item">
+            <label>账号状态：</label>
+            <div class="status-buttons">
+              <button class="status-btn active">正常</button>
+              <button class="status-btn">冻结</button>
+              <button class="status-btn">注销</button>
+            </div>
+          </div>
+          
+          <div class="info-item">
+            <label>用户手机号：</label>
+            <div class="phone-info">
+              <span>151****0288</span>
+              <button class="change-btn">换绑</button>
+            </div>
+          </div>
+          
+          <div class="info-item">
+            <label>屏蔽快递：</label>
+            <button class="edit-btn">编辑</button>
+          </div>
+          
+          <div class="info-item">
+            <label>多胞胎数量：</label>
+            <div class="twin-info">
+              <span>1</span>
+              <button class="edit-btn">编辑</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- 课程详情 -->
+      <div class="content-section" id="course-section">
+        <div class="course-info">
+          <div class="section-header">
+            <h3>购课课程ID: 635983</h3>
+            <button class="refresh-btn">
+              <i class="refresh-icon">🔄</i>
+            </button>
+          </div>
+          
+          <div class="course-details">
+            <div class="detail-row">
+              <span class="detail-label">课程名称：</span>
+              <span class="detail-value">L4名著轻松读</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">跨课后课程ID：</span>
+              <span class="detail-value">-</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">最新课程ID：</span>
+              <span class="detail-value">635983</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">过期时间：</span>
+              <span class="detail-value">2027-03-12</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">退课状态：</span>
+              <span class="detail-value">正常</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">辅导老师：</span>
+              <span class="detail-value">
+                无班主任(2115)
+                <button class="qiye-btn" onclick="openQiyeModal()">企微详情</button>
+              </span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">主讲老师名称：</span>
+              <span class="detail-value">杨慧涵</span>
+            </div>
+          </div>
+          
+          <div class="course-actions">
+            <button class="action-btn primary">调课</button>
+            <button class="action-btn primary">修改有效期</button>
+          </div>
+        </div>
+      </div>
+      
+      <!-- 物流详情 -->
+      <div class="content-section" id="logistics-section">
+        <div class="logistics-info">
+          <div class="logistics-header">
+            <div class="select-all">
+              <input type="checkbox" id="selectAll">
+              <label for="selectAll">全选</label>
+            </div>
+            <div class="batch-operation">
+              <select>
+                <option>批量操作</option>
+              </select>
+            </div>
+          </div>
+          
+          <div class="logistics-item">
+            <div class="logistics-header-info">
+              <div class="logistics-basic">
+                <div class="logistics-company">
+                  快递公司和单号：韵达到速递 / 320969585942931
+                </div>
+                <div class="otms-number">
+                  OTMS单号：T18469176999469910708903
+                </div>
+                <div class="logistics-status-row">
+                  <div class="logistics-status">
+                    状态：<span class="status-text">已签收</span> (已妥投)
+                  </div>
+                  <div class="receipt-info">
+                    收货信息：<span class="eye-icon">👁️</span>
+                  </div>
+                  <div class="logistics-tabs">
+                    <button class="tab-btn active">物流轨迹</button>
+                    <button class="tab-btn">包裹详情</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <div class="logistics-content">
+              <div class="product-item">
+                <div class="product-name">小学数学画图法</div>
+                <div class="product-count">实物共1件</div>
+                <div class="product-detail">小学数学画图法 (1-2) * 1</div>
+              </div>
+              
+              <div class="product-item">
+                <div class="product-name">《小学数学计算巧算1秒1题</div>
+                <div class="product-count">实物共1件</div>
+                <div class="product-detail">小学数学图解速算巧算 * 1</div>
+              </div>
+            </div>
+            
+            <div class="logistics-actions">
+              <button class="action-btn">催单</button>
+              <button class="action-btn">拦截</button>
+              <button class="action-btn">补发</button>
+            </div>
+          </div>
+          
+          <div class="logistics-footer">
+            <div class="total-info">
+              共1条
+            </div>
+            <div class="pagination">
+              <span class="page-number active">1</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- 退款详情 -->
+      <div class="content-section" id="refund-section">
+        <div class="refund-info">
+          <div class="section-header">
+          </div>
+          
+          <div class="refund-details">
+            <div class="detail-row">
+              <span class="detail-label">三方主订单号：</span>
+              <span class="detail-value">6950479382402831711A</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">三方子订单号：</span>
+              <span class="detail-value">6950479382402831711-U</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">三方商品名称：</span>
+              <span class="detail-value">【学而思网校】小学数学图解速算巧算1秒1题&画图法3分钟秒解应用题</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">来源平台：</span>
+              <span class="detail-value">抖音</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">来源店铺：</span>
+              <span class="detail-value">学而思大阅读图书旗舰店</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">三方订单状态：</span>
+              <span class="detail-value">已付款</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">用户ID：</span>
+              <span class="detail-value">52232799</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">商品类型：</span>
+              <span class="detail-value">混合商品</span>
+            </div>
+          </div>
+          
+          <div class="refund-actions">
+            <button class="action-btn">退款金额试算</button>
+            <button class="action-btn">物流查询</button>
+          </div>
+        </div>
+      </div>
+      
+      <!-- 服务单详情 -->
+      <div class="content-section" id="service-section">
+        <div class="service-info">
+          <div class="service-header">
+            <div class="service-tabs">
+              <button class="service-tab-btn active">未完结服务单</button>
+              <button class="service-tab-btn">已完结服务单</button>
+            </div>
+            <button class="refresh-btn">刷新</button>
+          </div>
+          
+          <div class="service-content">
+            <div class="service-item">
+              <div class="service-main-info">
+                <div class="service-id" data-service-id="260304002404">260304002404</div>
+                <div class="service-date">2026-03-04 16:00:00</div>
+                <div class="service-actions">
+                  <a href="#" class="service-link">催单</a>
+                  <a href="#" class="service-link">备注</a>
+                </div>
+              </div>
+              <div class="service-status-row">
+                <span class="service-status">客服二线处理中</span>
+                <span class="service-description">售后服务-退费问题-退费操作</span>
+              </div>
+            </div>
+            
+            <div class="service-item">
+              <div class="service-main-info">
+                <div class="service-id" data-service-id="260304002405">260304002405</div>
+                <div class="service-date">2026-03-04 16:00:00</div>
+                <div class="service-actions">
+                  <a href="#" class="service-link">催单</a>
+                  <a href="#" class="service-link">备注</a>
+                </div>
+              </div>
+              <div class="service-status-row">
+                <span class="service-status">客服二线处理中</span>
+                <span class="service-description">售后服务-退费问题-退费操作</span>
+              </div>
+            </div>
+            
+            <div class="service-item">
+              <div class="service-main-info">
+                <div class="service-id" data-service-id="260304002406">260304002406</div>
+                <div class="service-date">2026-03-04 16:00:00</div>
+                <div class="service-actions">
+                  <a href="#" class="service-link">催单</a>
+                  <a href="#" class="service-link">备注</a>
+                </div>
+              </div>
+              <div class="service-status-row">
+                <span class="service-status">客服二线处理中</span>
+                <span class="service-description">售后服务-退费问题-退费操作</span>
+              </div>
+            </div>
+            
+            <div class="service-item">
+              <div class="service-main-info">
+                <div class="service-id" data-service-id="260304002407">260304002407</div>
+                <div class="service-date">2026-03-04 16:00:00</div>
+                <div class="service-actions">
+                  <a href="#" class="service-link">催单</a>
+                  <a href="#" class="service-link">备注</a>
+                </div>
+              </div>
+              <div class="service-status-row">
+                <span class="service-status">客服二线处理中</span>
+                <span class="service-description">售后服务-退费问题-退费操作</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- 线索详情 -->
+      <div class="content-section" id="clue-section">
+        <div class="clue-container">
+          <!-- 线索同步登记 -->
+          <div class="clue-form-section">
+            <h3 class="clue-section-title">线索同步登记</h3>
+            <div class="clue-form">
+              <div class="clue-form-row">
+                <span class="clue-form-label">用户ID</span>
+                <span class="clue-form-value">10086</span>
+              </div>
+              <div class="clue-form-row">
+                <span class="clue-form-label">用户年级</span>
+                <span class="clue-form-value">高三</span>
+              </div>
+              <div class="clue-form-row required">
+                <span class="clue-form-label"><span class="required-star">*</span>手机号</span>
+                <input type="text" class="clue-form-input" placeholder="请输入手机号" value="13051877072">
+              </div>
+              <div class="clue-form-row required">
+                <span class="clue-form-label"><span class="required-star">*</span>咨询年级</span>
+                <select class="clue-form-select">
+                  <option value="">请选择</option>
+                  <option value="一年级">一年级</option>
+                  <option value="二年级">二年级</option>
+                  <option value="三年级">三年级</option>
+                  <option value="四年级">四年级</option>
+                  <option value="五年级">五年级</option>
+                  <option value="六年级">六年级</option>
+                  <option value="初一">初一</option>
+                  <option value="初二">初二</option>
+                  <option value="初三">初三</option>
+                  <option value="高一">高一</option>
+                  <option value="高二">高二</option>
+                  <option value="高三" selected>高三</option>
+                </select>
+              </div>
+              <div class="clue-form-row required">
+                <span class="clue-form-label"><span class="required-star">*</span>咨询科目</span>
+                <select class="clue-form-select">
+                  <option value="">请选择</option>
+                  <option value="语文">语文</option>
+                  <option value="数学">数学</option>
+                  <option value="英语">英语</option>
+                  <option value="物理">物理</option>
+                  <option value="化学">化学</option>
+                  <option value="生物">生物</option>
+                  <option value="历史">历史</option>
+                  <option value="地理">地理</option>
+                  <option value="政治">政治</option>
+                </select>
+              </div>
+              <div class="clue-form-actions">
+                <button class="clue-submit-btn">提交</button>
+              </div>
+            </div>
+          </div>
+          
+          <!-- 历史线索同步记录 -->
+          <div class="clue-history-section">
+            <h3 class="clue-section-title">历史线索同步记录</h3>
+            <div class="clue-history-list">
+              <div class="clue-history-item">
+                <div class="clue-history-header">
+                  <span class="clue-history-time">2026-03-04 14:30:25</span>
+                  <span class="clue-history-status success">同步成功</span>
+                </div>
+                <div class="clue-history-detail">
+                  <div class="clue-history-row">
+                    <span class="clue-history-label">手机号：</span>
+                    <span class="clue-history-value">13051877072</span>
+                  </div>
+                  <div class="clue-history-row">
+                    <span class="clue-history-label">咨询年级：</span>
+                    <span class="clue-history-value">高三</span>
+                  </div>
+                  <div class="clue-history-row">
+                    <span class="clue-history-label">咨询科目：</span>
+                    <span class="clue-history-value">数学</span>
+                  </div>
+                </div>
+              </div>
+              <div class="clue-history-item">
+                <div class="clue-history-header">
+                  <span class="clue-history-time">2026-03-03 10:15:30</span>
+                  <span class="clue-history-status success">同步成功</span>
+                </div>
+                <div class="clue-history-detail">
+                  <div class="clue-history-row">
+                    <span class="clue-history-label">手机号：</span>
+                    <span class="clue-history-value">13051877072</span>
+                  </div>
+                  <div class="clue-history-row">
+                    <span class="clue-history-label">咨询年级：</span>
+                    <span class="clue-history-value">高二</span>
+                  </div>
+                  <div class="clue-history-row">
+                    <span class="clue-history-label">咨询科目：</span>
+                    <span class="clue-history-value">英语</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- 服务单详情弹窗 -->
+      <div class="service-modal" id="serviceDetailModal">
+        <div class="service-modal-content">
+          <div class="service-modal-header">
+            <div class="service-modal-title">
+              <span class="service-modal-id">260304002404</span>
+              <span class="service-modal-status">客服二线处理中</span>
+            </div>
+            <div class="service-modal-actions">
+              <button class="urge-btn">催一下</button>
+              <button class="service-modal-close">&times;</button>
+            </div>
+          </div>
+          <div class="service-modal-subtitle">网校素质业务/素质电商-售后服务-发票问题-开企业发票</div>
+          
+          <div class="service-modal-body">
+            <div class="service-info-section">
+              <div class="info-row">
+                <span class="info-label">问题描述：</span>
+                <span class="info-value highlight">已开课 9节 用户不认可表示没有出勤全部 辛苦老师核实下出勤</span>
+              </div>
+              <div class="info-row">
+                <span class="info-label">原始订单号：</span>
+                <span class="info-value">6948296225273877799A</span>
+              </div>
+              <div class="info-row">
+                <span class="info-label">平台名：</span>
+                <span class="info-value">抖音</span>
+              </div>
+              <div class="info-row">
+                <span class="info-label">店铺名称：</span>
+                <span class="info-value">学而思网校官方旗舰店</span>
+              </div>
+              <div class="info-row">
+                <span class="info-label">产品名称：</span>
+                <span class="info-value">【学而思大阅读伴读书房S版】培养阅读习惯积累表达运用 冬1期</span>
+              </div>
+              <div class="info-row">
+                <span class="info-label">用户ID：</span>
+                <span class="info-value">10086</span>
+              </div>
+              <div class="info-row">
+                <span class="info-label">手机号：</span>
+                <span class="info-value">159****1234 👀</span>
+              </div>
+              <div class="info-row">
+                <span class="info-label">附件：</span>
+                <span class="info-value"></span>
+              </div>
+            </div>
+            
+            <div class="service-dropdown" id="replyDropdown">
+              <div class="dropdown-header" onclick="toggleReplyDropdown()">
+                <span>回复</span>
+                <span class="dropdown-arrow" id="replyArrow">v</span>
+              </div>
+              <div class="dropdown-content" id="replyContent">
+                <div class="reply-tabs">
+                  <button class="reply-tab active">内部回复</button>
+                </div>
+                <div class="reply-form">
+                  <select class="template-select">
+                    <option>请搜索回复模板</option>
+                  </select>
+                  <textarea class="reply-textarea" placeholder="请输入跟进记录，支持@相关人员，输入关键词可快速匹配回复模板"></textarea>
+                  <div class="reply-actions">
+                    <button class="upload-attachment-btn">上传附件</button>
+                    <div class="reply-submit-btns">
+                      <button class="clear-btn">清空</button>
+                      <button class="submit-reply-btn">提交</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <div class="service-dropdown">
+              <div class="dropdown-header" onclick="toggleTrackDropdown(this)">
+                <span>全部轨迹</span>
+                <span class="dropdown-arrow">v</span>
+              </div>
+              <div class="dropdown-content track-content">
+                <div class="track-timeline">
+                  <div class="track-item">
+                    <div class="track-dot"></div>
+                    <div class="track-info">
+                      <div class="track-header">
+                        <span class="track-user">王鑫蕊(397286)</span>
+                        <span class="track-time">2026-03-03 11:15:55</span>
+                        <span class="track-tag complete">完结</span>
+                      </div>
+                      <div class="track-desc">完结服务单</div>
+                    </div>
+                  </div>
+                  <div class="track-item">
+                    <div class="track-dot"></div>
+                    <div class="track-info">
+                      <div class="track-header">
+                        <span class="track-user">王鑫蕊(397286)</span>
+                        <span class="track-time">2026-03-03 11:15:30</span>
+                        <span class="track-tag manual">手动分配</span>
+                      </div>
+                      <div class="track-desc">分配服务单，处理组：测试技能组，处理人：王鑫蕊</div>
+                    </div>
+                  </div>
+                  <div class="track-item">
+                    <div class="track-dot"></div>
+                    <div class="track-info">
+                      <div class="track-header">
+                        <span class="track-user">系统</span>
+                        <span class="track-time">2026-03-03 11:15:15</span>
+                        <span class="track-tag auto">自动分配</span>
+                      </div>
+                      <div class="track-desc">分配服务单，处理人由【空】变更为【朱丽】</div>
+                    </div>
+                  </div>
+                  <div class="track-item">
+                    <div class="track-dot"></div>
+                    <div class="track-info">
+                      <div class="track-header">
+                        <span class="track-user">王鑫蕊(397286)</span>
+                        <span class="track-time">2026-03-03 11:15:15</span>
+                        <span class="track-tag transfer">流转</span>
+                      </div>
+                      <div class="track-desc">流转客服二线处理中</div>
+                    </div>
+                  </div>
+                  <div class="track-item">
+                    <div class="track-dot"></div>
+                    <div class="track-info">
+                      <div class="track-header">
+                        <span class="track-user">王鑫蕊(397286)</span>
+                        <span class="track-time">2026-03-03 11:15:15</span>
+                        <span class="track-tag create">创建服务单</span>
+                      </div>
+                      <div class="track-desc">
+                        创建服务单，<br>
+                        业务线：测试/测试<br>
+                        类型：测试_测试_机动类型<br>
+                        分类：测试一级/测试二级/测试三级<br>
+                        模板名称：测试-硬件设备SN渠道原始单号和用户id<br>
+                        问题描述：测试请忽略<br>
+                        设备名称：学而思学练机-希望学定制版
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 企微详情弹窗 -->
+  <div class="qiye-modal" id="qiyeModal">
+    <div class="qiye-modal-content">
+      <div class="qiye-modal-header">
+        <span class="qiye-modal-title">课程名称-查看企微详情</span>
+        <button class="qiye-modal-close" onclick="closeQiyeModal()">&times;</button>
+      </div>
+      <div class="qiye-modal-body">
+        <div class="qiye-info-row">
+          <span class="qiye-label">企微添加状态：</span>
+          <span class="qiye-value">爸爸已添加，妈妈已添加</span>
+        </div>
+        <div class="qiye-info-row">
+          <span class="qiye-label">班主任企微号：</span>
+          <span class="qiye-value">12345678</span>
+          <button class="copy-btn" onclick="copyQiyeId()">复制企微号</button>
+        </div>
+        <div class="qiye-info-row qrcode-row">
+          <span class="qiye-label">班主任企微二维码：</span>
+          <div class="qrcode-container">
+            <div class="qrcode-placeholder">
+              <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' fill='%23fff'/%3E%3Crect x='10' y='10' width='30' height='30' fill='%23000'/%3E%3Crect x='15' y='15' width='20' height='20' fill='%23fff'/%3E%3Crect x='20' y='20' width='10' height='10' fill='%23000'/%3E%3Crect x='80' y='10' width='30' height='30' fill='%23000'/%3E%3Crect x='85' y='15' width='20' height='20' fill='%23fff'/%3E%3Crect x='90' y='20' width='10' height='10' fill='%23000'/%3E%3Crect x='10' y='80' width='30' height='30' fill='%23000'/%3E%3Crect x='15' y='85' width='20' height='20' fill='%23fff'/%3E%3Crect x='20' y='90' width='10' height='10' fill='%23000'/%3E%3Crect x='50' y='10' width='10' height='10' fill='%23000'/%3E%3Crect x='50' y='30' width='10' height='10' fill='%23000'/%3E%3Crect x='50' y='50' width='10' height='10' fill='%23000'/%3E%3Crect x='50' y='70' width='10' height='10' fill='%23000'/%3E%3Crect x='50' y='90' width='10' height='10' fill='%23000'/%3E%3Crect x='70' y='50' width='10' height='10' fill='%23000'/%3E%3Crect x='90' y='50' width='10' height='10' fill='%23000'/%3E%3Crect x='70' y='70' width='30' height='10' fill='%23000'/%3E%3Crect x='70' y='90' width='10' height='10' fill='%23000'/%3E%3Crect x='90' y='90' width='10' height='10' fill='%23000'/%3E%3C/svg%3E" alt="企微二维码" class="qrcode-img">
+            <button class="copy-btn copy-qrcode-btn" onclick="copyQrcode()">复制二维码</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

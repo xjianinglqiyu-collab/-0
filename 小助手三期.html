@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>和一小助手</title>
+    <style>
+        :root {
+            --primary-blue: #5b8ff9; /* Adjust to match the blue in the image */
+            --header-blue: #4a77e5;
+            --tab-active-bg: #87ceeb; /* Light blue for active tabs */
+            --border-color: #999;
+            --text-color: #333;
+            --bg-color: #fff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        header {
+            background-color: var(--header-blue);
+            color: white;
+            padding: 10px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .close-btn {
+            font-size: 20px;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        /* Main Content Container */
+        main {
+            padding: 10px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        /* Tabs System */
+        .tabs {
+            display: flex;
+            border: 1px solid var(--border-color);
+            width: fit-content; /* Auto width based on content, or set specific width */
+            max-width: 100%;
+        }
+
+        .tab-item {
+            padding: 8px 20px;
+            cursor: pointer;
+            border-right: 1px solid var(--border-color);
+            background-color: #fff;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .tab-item:last-child {
+            border-right: none;
+        }
+
+        .tab-item.active {
+            background-color: var(--tab-active-bg);
+            font-weight: 500;
+        }
+
+        /* Search Area */
+        .search-area {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+        }
+        
+        .search-label {
+            white-space: nowrap;
+        }
+
+        .order-display {
+            color: blue; /* Or a specific blue color */
+            font-size: 16px;
+            margin-top: 5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .delete-icon {
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        /* Detail Card */
+        .detail-card {
+            border: 1px solid var(--border-color);
+            padding: 15px;
+            font-size: 14px;
+            line-height: 1.6;
+            position: relative;
+        }
+
+        .detail-row {
+            margin-bottom: 5px;
+        }
+
+        .detail-label {
+            color: #333;
+        }
+
+        .detail-value {
+            color: #333;
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            background-color: #fff;
+            border: 1px solid #666;
+            border-radius: 20px; /* Rounded pill shape */
+            padding: 5px 15px;
+            font-size: 14px;
+            cursor: pointer;
+            color: #333;
+        }
+
+        .btn:active {
+            background-color: #f0f0f0;
+        }
+
+        /* Sub Tabs specific style */
+        .sub-tabs {
+            margin-top: 10px;
+            margin-bottom: 5px;
+            width: fit-content;
+        }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <span>和一小助手</span>
+        <span class="close-btn">×</span>
+    </header>
+
+    <main>
+        <!-- Primary Tabs -->
+        <nav class="tabs">
+            <div class="tab-item active">订单</div>
+            <div class="tab-item">服务单</div>
+            <div class="tab-item">销退</div>
+            <div class="tab-item">知识查询</div>
+        </nav>
+
+        <!-- Search / Input Area -->
+        <section>
+            <div class="search-area">
+                <span class="search-label">主订单号：</span>
+                <span style="color: #666;">请输入订单号</span>
+            </div>
+            <div class="order-display">
+                <span>12345678901234567890A</span>
+                <span class="delete-icon">x</span>
+            </div>
+        </section>
+
+        <!-- Secondary Tabs -->
+        <nav class="tabs sub-tabs">
+            <div class="tab-item active">卡券</div>
+            <div class="tab-item">账号</div>
+            <div class="tab-item">课程</div>
+            <div class="tab-item">退款</div>
+            <div class="tab-item">物流</div>
+            <div class="tab-item">服务单</div>
+        </nav>
+
+        <!-- Detail Card -->
+        <article class="detail-card">
+            <div class="detail-row">主订单号： 12345678901234567890A</div>
+            <div class="detail-row">子订单号： 12345678901234567890</div>
+            <div class="detail-row">商品名： 学而思子悦老师【高阶数学30天学习计划】-2025新版学而思正版</div>
+            <div class="detail-row">平台： 抖音</div>
+            <div class="detail-row">店铺： 学而思网校慧源图书音像专卖店</div>
+            <div class="detail-row">三方订单状态： 已完成</div>
+            <div class="detail-row">用户手机号： 183****8100</div>
+            <div class="detail-row">卡券核销状态： 未核销</div>
+            <div class="detail-row">核销人： xxx</div>
+            <div class="detail-row">植课状态： 未植课</div>
+            <div class="detail-row">地址完善状态： 未完善</div>
+
+            <div class="action-buttons">
+                <button class="btn">撤销核销</button>
+                <button class="btn">核销</button>
+                <button class="btn">完善地址</button>
+            </div>
+        </article>
+    </main>
+
+</body>
+</html>
